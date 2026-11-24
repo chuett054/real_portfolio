@@ -140,7 +140,20 @@ const SIDE_QUEST_ENTRIES = [
     date: '2026 – Present',
     company: 'Boom Supersonic Challenge',
     blurb: 'Building a small jet to fly supersonic',
-    bullets: [], // add details here
+    bullets: [],
+    // Weekly updates, newest first. Copy an update's blocks to add the next one.
+    content: [
+      { type: 'h', text: 'Update #1' },
+      { type: 'meta', text: 'November 20, 2026' },
+      {
+        type: 'p',
+        text: "I spent a while reading instead of building, which was a mistake. My first update is a Python bench logger. I'm doing this first because it felt like a logical first step before buying any hardware. I'm not really in the mood to spend money.",
+      },
+      {
+        type: 'p',
+        text: "It reads the sensor, saves every reading to a CSV with a timestamp, and plots it. The part I like most is that data doesn't get lost. If the sensor disconnects in the middle of a test, everything recorded before that stays saved.",
+      },
+    ],
   },
   {
     slug: 'de-googling',
@@ -163,7 +176,7 @@ const SIDE_QUEST_ENTRIES = [
     company: 'Blackout Detail',
     blurb: "I started and ran a company that cleaned cars at the customer's home",
     bullets: [],
-    // Longer write-up, in order. Block types: h, p, img, gallery, photos, stats, ask, list.
+    // Longer write-up, in order. Block types: h, meta, p, img, gallery, photos, stats, ask, list.
     content: [
       { type: 'h', text: 'Why I started' },
       {
@@ -402,6 +415,14 @@ function DetailContent({ blocks }) {
 
         if (block.type === 'ask') {
           return <AskCole key={index} suggestions={block.suggestions} />;
+        }
+
+        if (block.type === 'meta') {
+          return (
+            <p key={index} className={styles.detailUpdateDate}>
+              {block.text}
+            </p>
+          );
         }
 
         if (block.type === 'gallery') {

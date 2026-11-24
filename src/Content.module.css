@@ -304,6 +304,15 @@ h2.detailHeading {
   border-radius: 10px;
 }
 
+/* small date line under an update heading */
+.detailBody .detailUpdateDate {
+  margin: -8px 0 16px;
+  font-size: 0.8em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
 /* photo grid */
 .photoGrid {
   display: grid;
