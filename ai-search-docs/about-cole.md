@@ -22,12 +22,11 @@ Cole Huetten is a computer science student at the University of Minnesota. His p
 
 ## Side quests and projects
 
-- Ironman Training (2026 to present): training to swim, bike, and run an Ironman triathlon.
+- Ironman Training (2026 to present): training to swim, bike, and run an Ironman triathlon. His gear is a Trek Madone 6 bike and ASICS Novablast 6 running shoes.
 - Boom Supersonic Challenge (2026 to present): building a small jet to fly supersonic.
 - De-Googling (2026): replaced most Google apps with private, self-hosted versions.
-- Tokenbridge (2025): started a company that helps students pay for school.
 - Blackout Detail (2022 to present): started and ran a mobile car detailing company that cleaned cars at the customer's home.
 
-## Things Cole likes
+## Things Cole is interested in
 
-Stopping kids from gambling, serving justice, tokenization, making unfair things fair, stopping or punishing crime, traveling with no return flight, promoting individualism, reading, Formula 1, and dogs.
+Getting rid of unregulated casinos contributing to youth gambling habits, expanding rail across the United States, aerospace, Formula 1, individualism, and punishment for crime.

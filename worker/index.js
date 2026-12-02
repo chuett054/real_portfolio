@@ -1,6 +1,7 @@
 // Worker for colehuetten.me.
 // - Serves the React build (static assets).
 // - POST /api/ask: answers questions about Cole using the AI Search instance.
+// - GET/POST /api/comments: visitor comments on experience and project pages.
 
 const MAX_QUESTION_LENGTH = 300;
 
@@ -85,12 +86,106 @@ async function handleAsk(request, env) {
   }
 }
 
+// ---------- Comments ----------
+
+const SLUG_PATTERN = /^[a-z0-9-]{1,40}$/;
+const MAX_NAME = 40;
+const MAX_COMMENT = 500;
+// Links are the main thing spam bots post, so comments can't contain them.
+const LINK_PATTERN = /(https?:\/\/|www\.|\.(com|net|org|io|ru|xyz)\b)/i;
+
+function isSameSite(request) {
+  const origin = request.headers.get('origin');
+  return !origin || new URL(origin).host === new URL(request.url).host;
+}
+
+async function listComments(url, env) {
+  const slug = url.searchParams.get('slug') || '';
+  if (!SLUG_PATTERN.test(slug)) {
+    return json({ error: 'Unknown page.' }, 400);
+  }
+
+  const { results } = await env.COMMENTS_DB.prepare(
+    'SELECT id, name, body, created_at FROM comments WHERE slug = ? AND hidden = 0 ORDER BY created_at ASC LIMIT 200',
+  )
+    .bind(slug)
+    .all();
+
+  return json({ comments: results });
+}
+
+async function addComment(request, env) {
+  if (!isSameSite(request)) {
+    return json({ error: 'Not allowed.' }, 403);
+  }
+
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (env.COMMENT_LIMITER) {
+    const { success } = await env.COMMENT_LIMITER.limit({ key: ip });
+    if (!success) {
+      return json({ error: 'Slow down a little. Try again in a minute.' }, 429);
+    }
+  }
+
+  let data;
+  try {
+    data = await request.json();
+  } catch {
+    return json({ error: 'Something went wrong. Try again.' }, 400);
+  }
+
+  // Hidden form field that people never fill in, but bots often do.
+  if (data.website) {
+    return json({ ok: true }, 201);
+  }
+
+  const slug = typeof data.slug === 'string' ? data.slug : '';
+  const name = typeof data.name === 'string' ? data.name.trim() : '';
+  const body = typeof data.body === 'string' ? data.body.trim() : '';
+
+  if (!SLUG_PATTERN.test(slug)) {
+    return json({ error: 'Unknown page.' }, 400);
+  }
+  if (!name || name.length > MAX_NAME) {
+    return json({ error: `Add your name (up to ${MAX_NAME} characters).` }, 400);
+  }
+  if (!body || body.length > MAX_COMMENT) {
+    return json({ error: `Comments can be up to ${MAX_COMMENT} characters.` }, 400);
+  }
+  if (LINK_PATTERN.test(name) || LINK_PATTERN.test(body)) {
+    return json({ error: "Links aren't allowed in comments." }, 400);
+  }
+
+  const createdAt = Date.now();
+  const row = await env.COMMENTS_DB.prepare(
+    'INSERT INTO comments (slug, name, body, created_at) VALUES (?, ?, ?, ?) RETURNING id, name, body, created_at',
+  )
+    .bind(slug, name, body, createdAt)
+    .first();
+
+  return json({ comment: row }, 201);
+}
+
+async function handleComments(request, env, url) {
+  try {
+    if (request.method === 'GET') return await listComments(url, env);
+    if (request.method === 'POST') return await addComment(request, env);
+    return json({ error: 'Not allowed.' }, 405);
+  } catch (error) {
+    console.error('Comments error', error);
+    return json({ error: "Comments aren't working right now. Try again soon." }, 500);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/ask') {
       return handleAsk(request, env);
+    }
+    if (url.pathname === '/api/comments') {
+      return handleComments(request, env, url);
     }
     if (url.pathname.startsWith('/api/')) {
       return json({ error: 'Not found.' }, 404);

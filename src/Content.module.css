@@ -291,7 +291,7 @@ h2.detailHeading {
 /* images side by side at their natural shape (no cropping) */
 .gallery {
   display: grid;
-  grid-template-columns: 3fr 2fr;
+  grid-template-columns: var(--cols, 3fr 2fr);
   gap: 10px;
   align-items: start;
   margin: 24px 0 8px;
@@ -313,41 +313,56 @@ h2.detailHeading {
   color: rgba(255, 255, 255, 0.6);
 }
 
-/* photo grid */
-.photoGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin: 28px 0 8px;
+/* clickable rows inside a page's body text (e.g. De-Googling services) */
+.detailBody .rowList {
+  margin-top: 16px;
 }
 
-.photo {
+.detailBody .rowBlurb {
+  font-size: 0.85em;
+}
+
+.detailBody .rowArrow {
+  font-size: 1em;
+}
+
+/* tall photos: don't stretch to full column width */
+.figureNarrow {
+  max-width: 320px;
+}
+
+.inlineBold {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* a small label that starts a new part mid-section (e.g. "Technical") */
+.detailBody p:not(.detailUpdateDate) + .detailUpdateDate {
+  margin-top: 32px;
+}
+
+/* links inside paragraphs: underlined, without the external-link icon */
+a.inlineLink {
+  padding-right: 0;
+  background-image: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
+}
+
+a.inlineLink:hover {
+  text-decoration-color: #ffffff;
+}
+
+.galleryItem {
   margin: 0;
 }
 
-.photo img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 10px;
-}
-
-.photo figcaption {
-  margin-top: 6px;
+.figCaption {
+  margin-top: 8px;
   font-size: 0.8em;
+  line-height: 1.4;
   color: rgba(255, 255, 255, 0.65);
-}
-
-.photoSlot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 4 / 3;
-  border: 1px dashed rgba(255, 255, 255, 0.4);
-  border-radius: 10px;
-  font-size: 0.8em;
-  color: rgba(255, 255, 255, 0.5);
 }
 
 .detailListTitle {
@@ -470,13 +485,14 @@ a.rowLink:focus-visible .rowArrow {
 }
 
 @media only screen and (max-width: 767px) {
+  .gallery {
+    grid-template-columns: var(--cols-mobile, var(--cols, 3fr 2fr));
+  }
+
   h2.detailHeading {
     margin-top: 36px;
   }
 
-  .photoGrid {
-    gap: 8px;
-  }
 
   .detailBody {
     font-size: 0.85em;

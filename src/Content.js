@@ -2,6 +2,8 @@ import * as React from 'react';
 import styles from './Content.module.css';
 import StatsChart from './StatsChart';
 import AskCole from './AskCole';
+import Comments from './Comments';
+import SlideViewer from './SlideViewer';
 
 const EXPERIENCE_ENTRIES = [
   {
@@ -13,12 +15,10 @@ const EXPERIENCE_ENTRIES = [
     role: 'Product Manager Intern',
     bullets: [],
     content: [
-      { type: 'h', text: 'AI Search' },
       {
         type: 'p',
         text: "At Cloudflare, I was a product manager on the AI Search team. AI Search is Cloudflare's managed search product: you point it at your data, like files in a storage bucket or a website, and it handles the indexing, embeddings, and retrieval, so developers can add AI answers grounded in their own content to an app with a few lines of code.",
       },
-      { type: 'h', text: 'Try it' },
       {
         type: 'p',
         text: 'You can try my product here. Ask a question like "When is Cole doing an Ironman?" It runs on a real AI Search instance that searches a set of documents about me, built from this site.',
@@ -35,7 +35,6 @@ const EXPERIENCE_ENTRIES = [
         type: 'p',
         text: 'This is just a demo, but the product has a bunch of use cases, including support chatbots that answer from help docs, internal knowledge-base search, documentation search, and product search.',
       },
-      { type: 'h', text: 'My summer' },
       {
         type: 'p',
         text: 'Over the summer, I talked to a bunch of customers, including Chick-fil-A and Thrive Capital, and worked on a dashboard redesign and on increasing the accuracy of our product with physical documents (OCR).',
@@ -49,7 +48,50 @@ const EXPERIENCE_ENTRIES = [
     company: 'DIS Copenhagen',
     location: 'Copenhagen',
     role: 'Undergraduate Researcher, LLM Safety',
-    bullets: [], // add details here
+    bullets: [],
+    content: [
+      {
+        type: 'p',
+        text: "During study abroad, I had the opportunity to research something I was interested in that was related to neural networks. At the time, I was (and still am) interested in agent refusal - basically how does your agent or favorite LLM decide when to not answer a question or refuse to do an action?",
+      },
+      {
+        type: 'p',
+        text: "I proposed a one slide idea in the front of my class and got some of the most cracked people I know to help me out with this research project (huge thanks to [VJ](https://www.linkedin.com/in/viraaj-singh/), [Amith](https://www.linkedin.com/in/amith-chintalapati/), and [Johny](https://www.linkedin.com/in/e-johny/), and our awesome professor, [Seb](https://www.linkedin.com/in/sebastian-ray-mason/).)",
+      },
+      { type: 'h', text: "What we found" },
+      {
+        type: 'p',
+        text: "We built on [Arditi et al. (2024)](https://arxiv.org/abs/2406.11717), which found that refusal in open source chat models is controlled by a single direction in activation space. We reproduced it on Qwen-1.8B-Chat (24 layers, 2,048 dimensional hidden states) and asked whether that direction is shared across types of unsafe prompts.",
+      },
+      {
+        type: 'p',
+        text: "We used four SORRY-Bench domains: HateSpeech (50 prompts), CrimeAssistance (190), Inappropriate (150), and Advice (60), plus hand written harmless prompts. The model refused 74.0%, 74.2%, 32.7%, and 41.7% of them, and we kept only the refused ones. For each layer, we recorded activations at the final token, right before generation, and took the difference of means: r = mean(harmful) − mean(harmless).",
+      },
+      {
+        type: 'p',
+        text: "To ablate a direction, we project it out of every layer's attention and MLP outputs (h′ = h − (h · u) u, where u is r scaled to length 1), so no weights change. Layer 14 cut the refusal score the most, from 1.635 to −6.407, so we used it from then on.",
+      },
+      {
+        type: 'p',
+        text: "The four domain directions at layer 14 had cosine similarities of 0.735 to 0.892, so they're close but not identical. Ablating the CrimeAssistance direction stopped refusals 84% to 96% of the time in every domain, but the transfer wasn't symmetric. The Advice direction hit 88% on Advice and only 36% on HateSpeech. Going the other way, adding the direction to harmless prompts made the model refuse them at a coefficient of 12 to 24.",
+      },
+      {
+        type: 'p',
+        text: "So refusal looks like a shared core with smaller category specific parts, and one targeted intervention can switch it off or on. That's great for interpretability and worrying for safety. The main limits are a phrase based refusal detector, a small model, and few evaluation prompts. We presented this to 200+ people at the DIS Research Conference.",
+      },
+      { type: 'h', text: "Slides" },
+      {
+        type: 'slides',
+        id: 'refusal',
+        title: 'Refusal Is a Direction',
+        slides: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `/refusal/slide-${n}.jpg`),
+      },
+      { type: 'h', text: "Read more" },
+      {
+        type: 'p',
+        text: "You can read our full blog post [here](/refusal/refusal-is-a-direction.pdf) and check out the code on [GitHub](https://github.com/amithchintalapati/LLM-Refusal-Research).",
+      },
+    ],
   },
   {
     slug: 'travelers',
@@ -132,6 +174,13 @@ const SIDE_QUEST_ENTRIES = [
           '2027 · IRONMAN Copenhagen, Denmark (full Ironman): 2.4 mile swim, 112 mile bike, 26.2 mile run',
         ],
       },
+      {
+        type: 'figure',
+        src: '/ironman-gear.jpg',
+        alt: 'A red Trek road bike on a Wahoo indoor trainer, with a pair of running shoes on the floor',
+        caption: 'My gear: a Trek Madone 6 and ASICS Novablast 6.',
+        narrow: true,
+      },
     ],
   },
   {
@@ -141,8 +190,20 @@ const SIDE_QUEST_ENTRIES = [
     company: 'Boom Supersonic Challenge',
     blurb: 'Building a small jet to fly supersonic',
     bullets: [],
-    // Weekly updates, newest first. Copy an update's blocks to add the next one.
+    // Intro, then weekly updates (newest first). Copy an update's blocks to add the next one.
     content: [
+      {
+        type: 'p',
+        text: 'Boom Supersonic is the company building a supersonic passenger jet. They put up an $800,000 prize for the first amateur to fly a homemade remote control jet faster than the speed of sound.',
+      },
+      {
+        type: 'p',
+        text: 'The plane has to weigh 55 pounds or less with fuel, it has to use a jet engine (no rockets), and it has to stay supersonic for at least five seconds, and then do it again the same day. The contest runs until the end of 2030.',
+      },
+      {
+        type: 'p',
+        text: "Most of the competition is students and hobbyists. The fastest so far is a Georgia Tech student whose jet reportedly hit 491 mph.",
+      },
       { type: 'h', text: 'Update #1' },
       { type: 'meta', text: 'November 20, 2026' },
       {
@@ -160,14 +221,13 @@ const SIDE_QUEST_ENTRIES = [
     year: '2026',
     company: 'De-Googling',
     blurb: "I replaced most Google apps with private, self-hosted versions",
-    bullets: [], // add details here
-  },
-  {
-    slug: 'tokenbridge',
-    year: '2025',
-    company: 'Tokenbridge',
-    blurb: 'I started a company that helps students pay for school',
-    bullets: [], // add details here
+    bullets: [],
+    // A list of services, not a project itself: comments go on each service's page.
+    noComments: true,
+    content: [
+      // Add more services by adding entries to SUB_ENTRIES and their slugs here.
+      { type: 'links', slugs: ['google-drive'] },
+    ],
   },
   {
     slug: 'blackout-detail',
@@ -176,7 +236,7 @@ const SIDE_QUEST_ENTRIES = [
     company: 'Blackout Detail',
     blurb: "I started and ran a company that cleaned cars at the customer's home",
     bullets: [],
-    // Longer write-up, in order. Block types: h, meta, p, img, gallery, photos, stats, ask, list.
+    // Longer write-up, in order. Block types: h, meta, p, img, figure, gallery, stats, ask, links, slides, list.
     content: [
       { type: 'h', text: 'Why I started' },
       {
@@ -201,13 +261,6 @@ const SIDE_QUEST_ENTRIES = [
       {
         type: 'p',
         text: 'I also attempted to lease a shop, which entailed hours upon hours of cold emailing (who would ever let a minor do that). In hindsight, it was a great choice not to do that.',
-      },
-      {
-        type: 'photos',
-        // Add photos here: { src: '/blackout-1.jpg', alt: 'What the photo shows', caption: 'Optional caption' }
-        // Put the image files in the public/ folder. Empty slots only show on the dev server.
-        items: [],
-        slots: 4,
       },
       { type: 'h', text: 'Today' },
       {
@@ -278,7 +331,86 @@ const EDUCATION_ENTRIES = [
   },
 ];
 
-const ENTRY_BY_SLUG = [...EXPERIENCE_ENTRIES, ...SIDE_QUEST_ENTRIES].reduce(
+// Pages that open from another page (not listed on the home page).
+// "parent" is the slug that the Back button returns to.
+const SUB_ENTRIES = [
+  {
+    slug: 'google-drive',
+    parent: 'de-googling',
+    year: '2026',
+    date: 'December 2026',
+    company: 'Google Drive',
+    role: 'A private Google Drive',
+    blurb: 'A private drive on an old Dell laptop',
+    bullets: [],
+    content: [
+      { type: 'h', text: "Why" },
+      {
+        type: 'p',
+        text: "As privacy gets more and more important, I wanted my own Google Drive, but private. With Google Drive, your files live on Google's computers. I wanted mine on a computer I own. The goal was to have one place for my files that I actually control, and that I can open from my iPhone and my Mac. I had an old Dell XPS 15 sitting around, so that became the server (a computer that stays on and hands files to my other devices).",
+      },
+      {
+        type: 'figure',
+        src: '/drive-desk.jpg',
+        alt: "Desk with the Dell XPS 15 running the server on the left, a monitor in the middle, and a MacBook on the right",
+        caption: "The Dell (left) is the server. My Mac is on the right.",
+      },
+      {
+        type: 'p',
+        text: "My first idea was way way bigger. I wanted to build a private search engine for all my documents and photos (my own UI, my own ranking code, the whole thing). I scaled it back so I'd have something I could actually use right away. The files live in a normal folder, so I can still build the search part later.",
+      },
+      { type: 'h', text: "How it works" },
+      {
+        type: 'p',
+        text: "I decided that I didn't want to wipe Windows from the Dell, so I ran Ubuntu (a free version of Linux) inside it with WSL (a Windows feature that runs Linux right next to Windows), so no USB installer and no new operating system on the Dell. Basically this means that the computer can still act like a normal PC while we do all of this extra stuff on it.",
+      },
+      {
+        type: 'p',
+        text: "For the drive itself, I used File Browser Quantum, a free, open source file manager you use in a web browser. It gives me a Google Drive style page to upload, download, and organize my files. I locked it to one folder, turned off sign ups, and made the password at least 14 characters for maximum security.",
+      },
+      {
+        type: 'p',
+        text: "The one catch with this is that File Browser only listens on the Dell itself, so nothing else can reach it (like iPhones or my Mac, like how you would visit Google Drive from all your devices). Tailscale is an app I found that fixes that. It makes a private network between just my devices, and Tailscale Serve gives the drive a private HTTPS (encrypted) address on that network. So my phone talks to Tailscale, Tailscale talks to the Dell, and the Dell hands it to File Browser. This means I get to keep this setup even more secure because I didn't open any ports on my router (openings that would let anyone on the internet try to connect).",
+      },
+      {
+        type: 'gallery',
+        // phone and Mac screenshots end up the same height
+        columns: '1fr 4.25fr',
+        columnsMobile: '1fr 2.4fr',
+        items: [
+          { src: '/drive-iphone.jpg', alt: 'The drive open in a browser on an iPhone, showing one file', caption: 'On my iPhone' },
+          { src: '/drive-mac.jpg', alt: 'The same drive open in File Browser Quantum on a Mac', caption: 'Same drive on my Mac' },
+        ],
+      },
+      {
+        type: 'figure',
+        src: '/drive-tailscale.jpg',
+        alt: "Tailscale dashboard listing three connected machines: a MacBook Pro, the Dell, and an iPhone",
+        caption: "My Mac, the Dell, and my iPhone on one private network",
+      },
+      { type: 'h', text: "What went wrong" },
+      {
+        type: 'p',
+        text: "Basically every step took longer than I thought. The Ubuntu install needed admin permission, and then the download just failed. A different download option fixed it. Copy and paste from my Mac to the Dell didn't work either (the terminal literally printed ^V), so I sent every step as a script file and ran it from the Downloads folder, which was absurd. That's what I get for working with an old Dell lol.",
+      },
+      { type: 'h', text: "What's next" },
+      {
+        type: 'p',
+        text: "There's still some problems with this setup because there's no backup stored anywhere, which means I'm hesitant to put all my files in here. The PC also has to always stay on, which is annoying. A big part of the project was to have my own RAG pipeline (an AI search that can answer questions about my files) and I just haven't gotten to it yet, but coming soon!",
+      },
+    ],
+  },
+];
+
+const PROJECT_SLUGS = new Set(
+  [...SIDE_QUEST_ENTRIES, ...SUB_ENTRIES].map((entry) => entry.slug),
+);
+
+const ENTRY_BY_SLUG = [
+  ...EXPERIENCE_ENTRIES,
+  ...SIDE_QUEST_ENTRIES,
+  ...SUB_ENTRIES,
+].reduce(
   (map, entry) => {
     map[entry.slug] = entry;
     return map;
@@ -366,31 +498,41 @@ function restoreHomeScrollDepth() {
   }
 }
 
-// Photo grid. Until photos are added, dashed placeholder slots show on the
-// dev server only, so the live site never shows empty boxes.
-function PhotoGrid({ items, slots = 0 }) {
-  const showPlaceholders = process.env.NODE_ENV === 'development';
-  const emptySlots = showPlaceholders ? Math.max(slots - items.length, 0) : 0;
+// Inline formatting inside paragraph text:
+//   [label](url)  -> link (site paths starting with / or http(s) URLs only), opens in a new tab
+//   **text**      -> bold
+const INLINE = /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]+)\)|\*\*([^*]+)\*\*/g;
 
-  if (!items.length && !emptySlots) {
-    return null;
+function renderInline(text) {
+  const parts = [];
+  let last = 0;
+  let match;
+  INLINE.lastIndex = 0;
+  while ((match = INLINE.exec(text)) !== null) {
+    if (match.index > last) parts.push(text.slice(last, match.index));
+    if (match[3]) {
+      parts.push(
+        <strong key={match.index} className={styles.inlineBold}>
+          {match[3]}
+        </strong>,
+      );
+    } else {
+      parts.push(
+        <a
+          key={match.index}
+          className={styles.inlineLink}
+          href={match[2]}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {match[1]}
+        </a>,
+      );
+    }
+    last = match.index + match[0].length;
   }
-
-  return (
-    <div className={styles.photoGrid}>
-      {items.map((photo) => (
-        <figure key={photo.src} className={styles.photo}>
-          <img src={photo.src} alt={photo.alt} loading="lazy" />
-          {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
-        </figure>
-      ))}
-      {Array.from({ length: emptySlots }, (_, i) => (
-        <div key={`slot-${i}`} className={styles.photoSlot}>
-          Photo {items.length + i + 1}
-        </div>
-      ))}
-    </div>
-  );
+  if (last < text.length) parts.push(text.slice(last));
+  return parts.length ? parts : text;
 }
 
 function DetailContent({ blocks }) {
@@ -425,18 +567,59 @@ function DetailContent({ blocks }) {
           );
         }
 
-        if (block.type === 'gallery') {
+        if (block.type === 'links') {
           return (
-            <div key={index} className={styles.gallery}>
-              {block.items.map((photo) => (
-                <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" />
-              ))}
-            </div>
+            <ul key={index} className={styles.rowList}>
+              {block.slugs
+                .map((slug) => ENTRY_BY_SLUG[slug])
+                .filter(Boolean)
+                .map((entry) => (
+                  <EntryRow
+                    key={entry.slug}
+                    entry={{ ...entry, role: undefined, year: undefined, blurb: undefined }}
+                  />
+                ))}
+            </ul>
           );
         }
 
-        if (block.type === 'photos') {
-          return <PhotoGrid key={index} items={block.items} slots={block.slots} />;
+        if (block.type === 'figure') {
+          return (
+            <figure
+              key={index}
+              className={`${styles.detailFigure} ${block.narrow ? styles.figureNarrow : ''}`}
+            >
+              <img src={block.src} alt={block.alt} loading="lazy" />
+              {block.caption ? (
+                <figcaption className={styles.figCaption}>{block.caption}</figcaption>
+              ) : null}
+            </figure>
+          );
+        }
+
+        if (block.type === 'slides') {
+          return (
+            <SlideViewer key={index} id={block.id} title={block.title} slides={block.slides} />
+          );
+        }
+
+        if (block.type === 'gallery') {
+          return (
+            <div
+              key={index}
+              className={styles.gallery}
+              style={{ '--cols': block.columns, '--cols-mobile': block.columnsMobile }}
+            >
+              {block.items.map((photo) => (
+                <figure key={photo.src} className={styles.galleryItem}>
+                  <img src={photo.src} alt={photo.alt} loading="lazy" />
+                  {photo.caption ? (
+                    <figcaption className={styles.figCaption}>{photo.caption}</figcaption>
+                  ) : null}
+                </figure>
+              ))}
+            </div>
+          );
         }
 
         if (block.type === 'stats') {
@@ -458,14 +641,17 @@ function DetailContent({ blocks }) {
           );
         }
 
-        return <p key={index}>{block.text}</p>;
+        return <p key={index}>{renderInline(block.text)}</p>;
       })}
     </div>
   );
 }
 
 function EntryDetail({ entry, onBack }) {
-  const meta = [entry.date || entry.year, entry.location].filter(Boolean);
+  // Projects (side quests and their sub-pages) don't show dates.
+  const meta = PROJECT_SLUGS.has(entry.slug)
+    ? [entry.location].filter(Boolean)
+    : [entry.date || entry.year, entry.location].filter(Boolean);
 
   return (
     <article className={styles.detailPage}>
@@ -493,6 +679,8 @@ function EntryDetail({ entry, onBack }) {
       ) : null}
 
       {entry.content ? <DetailContent blocks={entry.content} /> : null}
+
+      {entry.noComments ? null : <Comments slug={entry.slug} />}
     </article>
   );
 }
@@ -571,7 +759,8 @@ function Face() {
   }
 
   function handleBackArrowClick() {
-    window.location.hash = '/';
+    window.location.hash =
+      activeEntry && activeEntry.parent ? `/experience/${activeEntry.parent}` : '/';
   }
 
   if (activeEntry) {
@@ -654,7 +843,7 @@ function Face() {
               {SIDE_QUEST_ENTRIES.map((entry) => (
                 <EntryRow
                   key={entry.slug}
-                  entry={entry}
+                  entry={{ ...entry, year: undefined }}
                   onClick={handleDetailLinkClick}
                 />
               ))}
@@ -681,24 +870,21 @@ function Face() {
           </section>
 
           <section>
-            <h2>Things I Like</h2>
+            <h2>Things I'm Interested In</h2>
             <hr />
 
             <article>
               <div>
                 <p className={styles.likesText}>
-                  Stopping kids from gambling, serving justice, tokenization,
-                  making unfair things fair, stopping or punishing for crime,
-                  traveling with no return flight, promoting individualism,
-                  reading, Formula 1, dogs.
+                  Getting rid of unregulated casinos contributing to youth
+                  gambling habits, expanding rail across the United States,
+                  aerospace, Formula 1, individualism, punishment for crime.
                 </p>
               </div>
             </article>
           </section>
 
           <footer className={styles.footer}>
-            <p>☆</p>
-            <p>Always happy to talk, say hi!</p>
             <p>
               <a href="mailto:huett054@umn.edu">Email</a>{' '}
               <a

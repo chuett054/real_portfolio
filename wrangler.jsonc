@@ -15,12 +15,26 @@
   "ai_search": [
     { "binding": "AI_SEARCH", "instance_name": "cole-portfolio", "remote": true }
   ],
-  // Per-visitor limit so the public demo can't run up usage costs.
+  // Visitor comments on experience and project pages.
+  "d1_databases": [
+    {
+      "binding": "COMMENTS_DB",
+      "database_name": "portfolio-comments",
+      "database_id": "28c08dc9-5933-4abb-8c40-f25638750607",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per-visitor limits so the public endpoints can't be abused.
   "ratelimits": [
     {
       "name": "ASK_LIMITER",
       "namespace_id": "1001",
       "simple": { "limit": 6, "period": 60 }
+    },
+    {
+      "name": "COMMENT_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 3, "period": 60 }
     }
   ],
   // Daily query so the AI Search instance isn't paused for inactivity.

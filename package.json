@@ -19,7 +19,9 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
     "dev:api": "wrangler dev --port 8787",
-    "ai-search:sync": "sh scripts/sync-ai-search.sh"
+    "ai-search:sync": "sh scripts/sync-ai-search.sh",
+    "comments:list": "wrangler d1 execute portfolio-comments --remote --command \"SELECT id, slug, name, body, datetime(created_at / 1000, 'unixepoch') AS posted, hidden FROM comments ORDER BY id DESC LIMIT 50\"",
+    "comments:hide": "sh -c 'wrangler d1 execute portfolio-comments --remote --command \"UPDATE comments SET hidden = 1 WHERE id = $0\"'"
   },
   "eslintConfig": {
     "extends": "react-app"
