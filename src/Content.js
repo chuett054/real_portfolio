@@ -799,7 +799,7 @@ function Face() {
         <div className={styles.container}>
           <article>
             <p className={styles.tagline}>
-              Student — trying a bunch of things
+              Student
             </p>
             <ul className={styles.contactList}>
               <li>huett054@umn.edu</li>
